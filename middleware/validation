@@ -1,0 +1,82 @@
+// Validation middleware for book creation
+const validateBook = (req, res, next) => {
+  const { title, author } = req.body;
+  
+  // Check if required fields are present
+  if (!title || !author) {
+    return res.status(400).json({
+      success: false,
+      error: 'Title and author are required fields'
+    });
+  }
+  
+  // Check if fields are strings and not empty
+  if (typeof title !== 'string' || title.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'Title must be a non-empty string'
+    });
+  }
+  
+  if (typeof author !== 'string' || author.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'Author must be a non-empty string'
+    });
+  }
+  
+  // Validate year if provided
+  const { year } = req.body;
+  if (year && (typeof year !== 'number' || year < 0 || year > new Date().getFullYear())) {
+    return res.status(400).json({
+      success: false,
+      error: 'Year must be a valid number between 0 and current year'
+    });
+  }
+  
+  next();
+};
+
+// Validation middleware for book updates
+const validateBookUpdate = (req, res, next) => {
+  const { title, author, year } = req.body;
+  
+  // Check if at least one field is provided
+  if (!title && !author && !year) {
+    return res.status(400).json({
+      success: false,
+      error: 'At least one field (title, author, or year) must be provided'
+    });
+  }
+  
+  // Validate title if provided
+  if (title && (typeof title !== 'string' || title.trim().length === 0)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Title must be a non-empty string'
+    });
+  }
+  
+  // Validate author if provided
+  if (author && (typeof author !== 'string' || author.trim().length === 0)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Author must be a non-empty string'
+    });
+  }
+  
+  // Validate year if provided
+  if (year && (typeof year !== 'number' || year < 0 || year > new Date().getFullYear())) {
+    return res.status(400).json({
+      success: false,
+      error: 'Year must be a valid number between 0 and current year'
+    });
+  }
+  
+  next();
+};
+
+module.exports = {
+  validateBook,
+  validateBookUpdate
+};
